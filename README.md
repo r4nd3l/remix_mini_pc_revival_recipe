@@ -54,29 +54,40 @@ on the SD remain Armbian's standard setup.
 If you don't want to assemble anything yourself, grab the ready-to-flash SD
 image from the [latest release](https://github.com/r4nd3l/remix_mini_pc_revival_recipe/releases/latest):
 
-- **`armbian-remix-mini-pc-v1.0.0.img.gz`** (363 MB compressed, 1.2 GB on disk)
+- **`armbian-remix-mini-pc-v1.1.0.img.gz`** (512 MB compressed, 1.6 GB on disk)
 
-It's the official Armbian Pine64 24.11.1 minimal image with this project's
-TOC0 SPL pre-installed at sector 16, the vqmmc-patched bananapi-m64 DTB
-swapped into `/boot/dtb/allwinner/`, and `fdtfile=` set in `armbianEnv.txt`.
-The image has never been booted, so Armbian's first-login wizard runs fresh
-on the user's machine.
+Armbian 26.5.1 (Debian trixie, minimal) for Pine64 with this project's TOC0 SPL
+pre-installed at sector 16 and **wired Ethernet ready to go**: the patched 6.18.33
+kernel (held with `apt-mark hold`), the AC200 overlay v6 in `/boot/overlay-user/`,
+`fdtfile=allwinner/sun50i-h64-remix-mini-pc.dtb` + `user_overlays=ac200-eth` in
+`armbianEnv.txt`, and the `eth0` DHCP config (cable preferred over Wi-Fi). It also
+carries the schedutil governor, persistent journal and Wi-Fi power-save-off tweaks
+from `system/`. The image has never been booted, so Armbian's first-login wizard runs
+fresh on the user's machine.
 
 ```
-gunzip -c armbian-remix-mini-pc-v1.0.0.img.gz \
+gunzip -c armbian-remix-mini-pc-v1.1.0.img.gz \
   | sudo dd of=/dev/sdX bs=4M status=progress conv=fsync
 sync
 ```
 
-Insert the SD into your Remix Mini PC, plug in power. That's it.
+Insert the SD into your Remix Mini PC, plug in power. That's it. Use a power-cycle
+rather than a warm `reboot` (see the Ethernet section below).
 
 If you want to know what's in the image or build your own from scratch
 (recommended for anything resembling production use, since the pre-built
 image is signed with my personal key), continue with the "Quick start"
-recipe below.
+recipe below. The image was built with the Armbian framework (tag `v26.5.1`,
+`./compile.sh build BOARD=pine64 BRANCH=current RELEASE=trixie BUILD_MINIMAL=yes`)
+with the kernel patch in `userpatches/kernel/archive/sunxi-6.18/` and a
+`customize-image.sh` (copy: `scripts/armbian-customize-image.sh`, expects the dtbo and
+the `system/` files in `userpatches/overlay/remix/`) that installs them.
 
-SHA256 of the .gz: `87753fd64c1a84a54a96a88b88bdf068ec7e0903f216b9642f0f0661149d8b00`
-SHA256 of the unpacked .img: `2233b3b46e10e9d58ed2c49bb160abe90697922e523329a97c9ce4508fbe9b66`
+SHA256 of the .gz: `6dd7b9c4fe9f2729edb9457db6c09c2590c5a4fd0bd0dfcbee408efb91bc8d9a`
+SHA256 of the unpacked .img: `d4c4f2408dac60de5ea96c2d7e277ce24d19c428e19aeb101edc354a5e9c67b7`
+
+The older Ethernet-less `v1.0.0` image (Armbian 24.11.1 bookworm) is still on the
+[v1.0.0 release](https://github.com/r4nd3l/remix_mini_pc_revival_recipe/releases/tag/v1.0.0).
 
 ## Quick start (use the pre-built SPL)
 
